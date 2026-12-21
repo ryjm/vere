@@ -16,6 +16,8 @@
 #include "xtract.h"
 #include "zave.h"
 
+#include "memo_sites.h"
+
 
 // define to have each opcode printed as it executes,
 // along with some other debugging info
@@ -1679,12 +1681,53 @@ _n_print_byc(c3_y* pog, c3_w her_w)
 }
 #endif
 
+/* _n_site(): yes iff [fol]'s mug is a memo site's.
+*/
+static c3_o
+_n_site(u3_noun fol)
+{
+  const c3_w len_w = sizeof(u3n_memo_sites) / sizeof(u3n_memo_sites[0]);
+  c3_w       mug_w = u3r_mug(fol);
+  c3_w        lo_w = 0;
+  c3_w        hi_w = len_w;
+
+  while ( lo_w < hi_w ) {
+    c3_w mid_w = (lo_w + hi_w) / 2;
+
+    if ( u3n_memo_sites[mid_w] < mug_w ) {
+      lo_w = mid_w + 1;
+    }
+    else {
+      hi_w = mid_w;
+    }
+  }
+  return __( (lo_w < len_w) && (u3n_memo_sites[lo_w] == mug_w) );
+}
+
 /* _n_bite(): compile a nock formula to bytecode. RETAIN.
+**
+**  With u3o_memo_sites, a memo site compiles as `~+` around it would:
+**  every run of it is memoized under the key [subject formula], in the
+**  transient cache of its road. The subject of an arm's formula is its
+**  core, so the key is the whole core and the arm.
  */
 static inline u3n_prog*
 _n_bite(u3_noun fol) {
   u3_noun ops  = u3_nul;
-  _n_comp(&ops, fol, c3y, c3y);
+
+  if ( (u3C.wag_w & u3o_memo_sites) && (c3y == _n_site(fol)) ) {
+    //  as case c3__memo of _n_bint(), with no clue to compute
+    //
+    u3_noun mem   = u3_nul;
+    c3_w    mem_w = _n_comp(&mem, fol, c3y, c3n);
+
+    ++mem_w; _n_emit(&mem, SAVE);
+    _n_emit(&ops, u3nq(SLIB, u3z_memo_toss, mem_w, u3k(fol)));
+    _n_apen(&ops, mem);
+  }
+  else {
+    _n_comp(&ops, fol, c3y, c3y);
+  }
   return _n_prog_from_ops(ops);
 }
 

@@ -422,6 +422,7 @@ const install_headers = [_][]const u8{
     "jets/136/w.h",
     "log.h",
     "manage.h",
+    "memo_sites.h",
     "nock.h",
     "noun.h",
     "options.h",

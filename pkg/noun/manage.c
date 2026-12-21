@@ -497,6 +497,23 @@ u3m_mark(void)
   return qua_u;
 }
 
+/* _pave_hap(): the size of a road's transient cache, zero for no limit.
+**
+**  The memo sites save far more than `~+` and the memo jets do. In a
+**  cache of the default size their entries push each other out and the
+**  work is done again, so with u3o_memo_sites the cache holds at least
+**  1,048,576 entries.
+*/
+static c3_w
+_pave_hap(void)
+{
+  const c3_w min_w = 1U << 20;
+
+  return ( (u3C.wag_w & u3o_memo_sites) && u3C.hap_w && (u3C.hap_w < min_w) )
+         ? min_w
+         : u3C.hap_w;
+}
+
 /* _pave_parts(): build internal tables.
 */
 static void
@@ -508,7 +525,7 @@ _pave_parts(void)
     u3R->cel.cel_p = u3of(u3_post, u3a_walloc(1U << u3a_page));
   }
 
-  u3R->cax.har_p = u3h_new_cache(u3C.hap_w);  //  transient
+  u3R->cax.har_p = u3h_new_cache(_pave_hap());  //  transient
   u3R->cax.per_p = u3h_new_cache(u3C.per_w);  //  persistent
   u3R->cax.for_p = u3h_new_cache(u3C.per_w);  //  ford
   u3R->jed.war_p = u3h_new();
@@ -521,6 +538,20 @@ _pave_parts(void)
   u3R->how.fag_w = 0;
 }
 
+/* _pave_byc(): the bytecode version of the programs this process compiles.
+**
+**  A program compiled with u3o_memo_sites memoizes the sites and one
+**  compiled without it does not, so the flag is part of the version: a
+**  process discards a checkpoint's programs if they were compiled the
+**  other way, as it does those of another U3N_VERLAT.
+*/
+static c3_w
+_pave_byc(void)
+{
+  return ( u3C.wag_w & u3o_memo_sites ) ? (U3N_VERLAT | (1U << 4))
+                                        : U3N_VERLAT;
+}
+
 static c3_d
 _pave_params(void)
 {
@@ -529,12 +560,13 @@ _pave_params(void)
   //
   //    word-size: 0==32, 1==64
   //    page-size: relative binary-log in bytes
+  //    bytecode:  U3N_VERLAT, and its high bit set with u3o_memo_sites
   //
   //
   return 0
          ^ (u3a_vits << 1)
          ^ ((u3a_page + 2 - 12) << 3)
-         ^ (U3N_VERLAT << 6);
+         ^ (_pave_byc() << 6);
 }
 
 /* _pave_home(): initialize pristine home road.
@@ -564,7 +596,8 @@ STATIC_ASSERT( (c3_wiseof(u3v_home) <= (1U << u3a_page)),
 STATIC_ASSERT( ((c3_wiseof(u3v_home) * 4) == sizeof(u3v_home)),
                "home road alignment" );
 
-STATIC_ASSERT( U3N_VERLAT < (1U << 5), "5-bit bytecode version" );
+STATIC_ASSERT( U3N_VERLAT < (1U << 4),
+               "4-bit bytecode version, and a bit for memo sites" );
 
 /* _find_home(): in restored image, point to home road.
 */
@@ -648,7 +681,7 @@ _find_home(void)
 
   _rod_vaal(u3R);
 
-  if ( ((pam_d >> 6) & 31) != U3N_VERLAT ) {
+  if ( ((pam_d >> 6) & 31) != _pave_byc() ) {
     fprintf(stderr, "loom: discarding stale bytecode programs\r\n");
     u3j_ream();
     u3n_ream();

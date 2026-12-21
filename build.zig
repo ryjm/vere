@@ -725,6 +725,11 @@ fn buildBinary(
                 .deps = vere_test_deps,
             },
             .{
+                .name = "memo-sites-test",
+                .file = "pkg/vere/memo_sites_tests.c",
+                .deps = vere_test_deps,
+            },
+            .{
                 .name = "newt-test",
                 .file = "pkg/vere/newt_tests.c",
                 .deps = vere_test_deps,

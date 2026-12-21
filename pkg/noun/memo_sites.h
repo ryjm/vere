@@ -1,15 +1,19 @@
 /// @file
 ///
-/// Memo sites: arms of hoon.hoon, of its parser and its compiler, whose
-/// every run is memoized when u3o_memo_sites is set.
+/// Memo sites: arms and gates of hoon.hoon, most of them in its parser and
+/// its compiler, whose every run is memoized when u3o_memo_sites is set.
 ///
 /// A site is a formula, known here by its mug as it stands in the ivory
 /// pill of vere 4.6. Under another hoon.hoon the formulas differ, no mug
-/// matches, and the flag does nothing. The comment on each mug is the arm,
-/// or the trap in an arm, the formula was found in. Sorted by mug.
+/// matches, and the flag does nothing. The comment on each mug names the
+/// formula: an arm by its %fast name (nest/ut), an arm without one by its
+/// core and axis (ut:22), and a gate or trap with no name by the arm it
+/// most often runs in (~ in turn). Sorted by mug.
 
 #ifndef U3_MEMO_SITES_H
 #define U3_MEMO_SITES_H
+
+#include "c3/c3.h"
 
 static const c3_w u3n_memo_sites[] = {
   17325975U,    //  two:6102

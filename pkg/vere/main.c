@@ -183,6 +183,7 @@ _main_init(void)
   u3_Host.ops_u.eph = c3n;
   u3_Host.ops_u.tos = c3n;
   u3_Host.ops_u.beb = c3n;
+  u3_Host.ops_u.mes = c3n;
   u3_Host.ops_u.tem = c3n;
   u3_Host.ops_u.tex = c3n;
   u3_Host.ops_u.tra = c3n;
@@ -316,6 +317,7 @@ _main_getopt(c3_i argc, c3_c** argv)
     { "serf-bin",            required_argument, NULL, 11 },
     { "lmdb-map-size",       required_argument, NULL, 12 },
     { "gc-abort",            no_argument,       NULL, 13 },
+    { "memo-sites",          no_argument,       NULL, 14 },
     //
     { NULL, 0, NULL, 0 },
   };
@@ -373,6 +375,10 @@ _main_getopt(c3_i argc, c3_c** argv)
       case 13: {
         u3_Host.ops_u.gab_abort = c3y;
         u3_Host.ops_u.gab = c3y;
+        break;
+      }
+      case 14: {  //  memo-sites
+        u3_Host.ops_u.mes = c3y;
         break;
       }
       //  special args
@@ -900,6 +906,7 @@ u3_ve_usage(c3_i argc, c3_c** argv)
     "    --prop-url URL            Download a prop into the boot sequence\n",
     "    --prop-name NAME          Download a prop from bootstrap.urbit.org\n",
     "    --gc-abort                Abort the process on leaks, implies -g\n",
+    "    --memo-sites              Memoize arms of hoon.hoon's parser and compiler\n",
     "\n",
     "Development Usage:\n",
     "   To create a development ship, use a fakezod:\n",
@@ -1233,6 +1240,7 @@ _cw_eval(c3_i argc, c3_c* argv[])
     { "cue",  no_argument,        NULL, 'c'},
     { "jam",  no_argument,        NULL, 'j' },
     { "newt", no_argument,        NULL, 'n' },
+    { "memo-sites", no_argument,  NULL, 1 },
     //
     { NULL, 0, NULL, 0 }
   };
@@ -1243,6 +1251,10 @@ _cw_eval(c3_i argc, c3_c* argv[])
         if (_main_read_loom("loom", optarg, &u3_Host.ops_u.lom_y)) {
           exit(1);
         }
+      } break;
+
+      case 1: {  //  memo-sites
+        u3C.wag_w |= u3o_memo_sites;
       } break;
 
       case 'c': {
@@ -3348,6 +3360,12 @@ main(c3_i   argc,
       */
       if ( _(u3_Host.ops_u.tos) ) {
         u3C.wag_w |= u3o_toss;
+      }
+
+      /*  Set memo-sites flag
+      */
+      if ( _(u3_Host.ops_u.mes) ) {
+        u3C.wag_w |= u3o_memo_sites;
       }
     }
 

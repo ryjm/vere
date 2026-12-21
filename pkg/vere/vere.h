@@ -326,6 +326,7 @@
         u3_even* vex_u;                     //  --prop-*, boot enhancements
 
         c3_o    beb;                        //  --behn-allow-blocked
+        c3_o    mes;                        //  --memo-sites
         c3_z    siz_i;                      //  --lmdb-map-size
         c3_y    jum_y;                      //  jumbo frame size, TODO parser
       } u3_opts;
